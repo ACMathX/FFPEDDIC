@@ -42,7 +42,7 @@ python3 python_version/test_step01_accuracy_verification.py --config configs/tes
 
 ## Running Scripts
 
-Accuracy check:
+The default example checks the solver against the exact Cauchy density for `alpha = 1/2` and `D_o = 0`.
 
 ```bash
 python3 python_version/test_step01_accuracy_verification.py

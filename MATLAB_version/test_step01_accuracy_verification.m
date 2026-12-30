@@ -89,5 +89,7 @@ if TEST_TYPE == 1
     reference_value = HA.get_value( y, delta_t, d );
     
     reference_value = vpa( reference_value, 32 );
-    fprintf( '%.9e\n', abs( approximate_value - reference_value ) / abs( reference_value ) );
+    absolute_error = abs( approximate_value - reference_value );
+    fprintf( 'absolute_error = %.9e\n', double( absolute_error ) );
+    fprintf( 'relative_error = %.9e\n', double( absolute_error / abs( reference_value ) ) );
 end

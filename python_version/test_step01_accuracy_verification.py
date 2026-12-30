@@ -58,10 +58,12 @@ def evaluate_one_case( config ):
     )
     reference_seconds = time.perf_counter() - reference_timer
 
-    relative_error = abs( approximate_result.value - reference_value ) / max( abs( reference_value ), sys.float_info.min )
+    absolute_error = abs( approximate_result.value - reference_value )
+    relative_error = absolute_error / max( abs( reference_value ), sys.float_info.min )
     return {
         'approximate_value' : approximate_result.value,
         'reference_value' : reference_value,
+        'absolute_error' : absolute_error,
         'relative_error' : relative_error,
         'convergence_flag' : approximate_result.convergence_flag,
         'value_2_difference' : approximate_result.value_2_difference,
@@ -117,12 +119,17 @@ def main():
     args = parse_arguments()
     config = load_config( args.config )
     test_type = int( config.get( 'test_type', 1 ) )
+    metric = 'error'
+    if int( config[ 'alpha_denominator' ] ) > 8:
+        metric = 'difference'
+        print( 'Both values use FFPESolver. This comparison checks consistency only.' )
 
     if test_type == 1:
         result = evaluate_one_case( config )
         print( 'approximate_value = {:.16e}'.format( result[ 'approximate_value' ] ) )
         print( 'reference_value = {:.16e}'.format( result[ 'reference_value' ] ) )
-        print( 'relative_error = {:.9e}'.format( result[ 'relative_error' ] ) )
+        print( 'absolute_{} = {:.9e}'.format( metric, result[ 'absolute_error' ] ) )
+        print( 'relative_{} = {:.9e}'.format( metric, result[ 'relative_error' ] ) )
         print( 'convergence_flag = {}'.format( result[ 'convergence_flag' ] ) )
         print( 'initialization_seconds = {:.6f}'.format( result[ 'initialization_seconds' ] ) )
         print( 'evaluation_seconds = {:.6f}'.format( result[ 'evaluation_seconds' ] ) )
@@ -130,7 +137,7 @@ def main():
     else:
         rows, max_relative_error, total_seconds = evaluate_grid_case( config )
         print( 'rows = {}'.format( len( rows ) ) )
-        print( 'max_relative_error = {:.9e}'.format( max_relative_error ) )
+        print( 'max_relative_{} = {:.9e}'.format( metric, max_relative_error ) )
         print( 'total_seconds = {:.6f}'.format( total_seconds ) )
 
 
